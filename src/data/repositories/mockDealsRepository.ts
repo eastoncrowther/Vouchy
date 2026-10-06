@@ -1,0 +1,59 @@
+import { delay } from '@/utils/delay';
+
+import { businesses } from '../mock/businesses';
+import { categories } from '../mock/categories';
+import { deals } from '../mock/deals';
+import type { Business, Deal, DealWithBusiness } from '../models';
+
+import type { DealsRepository } from './DealsRepository';
+
+/** Simulated network latency range (ms) so loading states are exercised. */
+const LATENCY_MS = { min: 350, max: 750 } as const;
+
+const businessById = new Map<string, Business>(businesses.map((b) => [b.id, b]));
+
+function withBusiness(deal: Deal): DealWithBusiness {
+  const business = businessById.get(deal.businessId);
+  if (!business) {
+    throw new Error(`Mock data error: deal ${deal.id} references unknown business`);
+  }
+  return { ...deal, business };
+}
+
+const allDeals: DealWithBusiness[] = deals
+  .map(withBusiness)
+  .sort((a, b) => a.business.distanceMiles - b.business.distanceMiles);
+
+function simulateNetwork(): Promise<void> {
+  return delay(LATENCY_MS.min + Math.random() * (LATENCY_MS.max - LATENCY_MS.min));
+}
+
+export const mockDealsRepository: DealsRepository = {
+  async getCategories() {
+    await simulateNetwork();
+    return [...categories];
+  },
+
+  async getFeaturedDeals() {
+    await simulateNetwork();
+    return allDeals.filter((deal) => deal.isFeatured);
+  },
+
+  async getDealsByCategory(category) {
+    await simulateNetwork();
+    return category === 'all'
+      ? [...allDeals]
+      : allDeals.filter((deal) => deal.business.categoryId === category);
+  },
+
+  async getDealById(id) {
+    await simulateNetwork();
+    return allDeals.find((deal) => deal.id === id) ?? null;
+  },
+
+  async getDealsByIds(ids) {
+    await simulateNetwork();
+    const wanted = new Set(ids);
+    return allDeals.filter((deal) => wanted.has(deal.id));
+  },
+};

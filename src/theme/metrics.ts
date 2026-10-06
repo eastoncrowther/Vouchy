@@ -49,8 +49,6 @@ export const opacity = {
 export const motion = {
   pressScale: 0.97,
   duration: { fast: 120, normal: 220, slow: 900 },
-  /** Simulated network latency range for the mock repository (ms). */
-  mockLatency: { min: 350, max: 750 },
 } as const;
 
 /** Cap on Dynamic Type / font scale for dense, fixed-height UI like chips and badges. */
