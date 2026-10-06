@@ -1,4 +1,5 @@
 import type { Business, RemoteImage, Weekday } from './Business';
+import type { Category } from './Category';
 
 export type DealType =
   | { kind: 'bogo' }
@@ -28,7 +29,8 @@ export interface Deal {
   terms: DealTerms;
 }
 
-/** A deal joined with its business, which is what screens render. */
+/** A deal joined with its business and category, which is what screens render. */
 export interface DealWithBusiness extends Deal {
   business: Business;
+  category: Category;
 }

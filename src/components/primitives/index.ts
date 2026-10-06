@@ -5,3 +5,4 @@ export { PressableFeedback } from './PressableFeedback';
 export type { PressableFeedbackProps } from './PressableFeedback.types';
 export { Screen, type ScreenProps } from './Screen';
 export { Text, type TextColor, type TextProps } from './Text';
+export { ScrollScreen } from './ScrollScreen';

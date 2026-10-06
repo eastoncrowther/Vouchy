@@ -3,7 +3,7 @@ import { delay } from '@/utils/delay';
 import { businesses } from '../mock/businesses';
 import { categories } from '../mock/categories';
 import { deals } from '../mock/deals';
-import type { Business, Deal, DealWithBusiness } from '../models';
+import type { Business, Category, CategoryId, Deal, DealWithBusiness } from '../models';
 
 import type { DealsRepository } from './DealsRepository';
 
@@ -11,13 +11,15 @@ import type { DealsRepository } from './DealsRepository';
 const LATENCY_MS = { min: 350, max: 750 } as const;
 
 const businessById = new Map<string, Business>(businesses.map((b) => [b.id, b]));
+const categoryById = new Map<CategoryId, Category>(categories.map((c) => [c.id, c]));
 
 function withBusiness(deal: Deal): DealWithBusiness {
   const business = businessById.get(deal.businessId);
-  if (!business) {
-    throw new Error(`Mock data error: deal ${deal.id} references unknown business`);
+  const category = business && categoryById.get(business.categoryId);
+  if (!business || !category) {
+    throw new Error(`Mock data error: deal ${deal.id} has an unknown business or category`);
   }
-  return { ...deal, business };
+  return { ...deal, business, category };
 }
 
 const allDeals: DealWithBusiness[] = deals
