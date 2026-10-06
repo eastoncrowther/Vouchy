@@ -1,0 +1,194 @@
+# Vouchy
+
+Vouchy is a mobile app that shows members local business deals: discounts, buy-one-get-one offers and freebies.
+
+This repository holds **Phase 1**. It sets up the design system, platform-adaptive navigation, and the Home and Deal Detail screens on top of a mock data layer. Phase 1 has no backend, authentication or payments.
+
+|           |                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| Framework | Expo SDK 57 (React Native 0.86, React 19.2, New Architecture, React Compiler)                    |
+| Routing   | Expo Router 57: file-based routes, typed routes, native tabs and native stacks                   |
+| Language  | TypeScript, `strict` + `noUncheckedIndexedAccess`                                                |
+| Animation | React Native Reanimated 4                                                                        |
+| Native UI | `expo-symbols` (SF Symbols), `@expo/vector-icons` (Material Icons), `expo-image`, `expo-haptics` |
+| Quality   | ESLint (flat config, `eslint-config-expo`) + Prettier, WCAG contrast check                       |
+
+---
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20 LTS or newer, plus npm
+- **iOS:** macOS with Xcode 16+ and at least one iOS Simulator runtime (Xcode → Settings → Components)
+- **Android:** Android Studio with an emulator (AVD) running a recent Android image. Set `ANDROID_HOME`, and put `platform-tools` and `emulator` on your `PATH`.
+- Optional: **Expo Go** (SDK 57) on a simulator or device, for the fastest start
+
+### Install
+
+```sh
+npm install
+```
+
+### Run on the iOS Simulator
+
+```sh
+npm run ios          # starts Metro and opens the app in Expo Go on the booted simulator
+```
+
+To use a development build instead of Expo Go (for example, after adding a library with native code):
+
+```sh
+npx expo run:ios     # generates /ios, builds, and installs on the simulator
+```
+
+### Run on the Android Emulator
+
+Start an emulator from Android Studio (Device Manager → ▶). Then run:
+
+```sh
+npm run android      # or: npx expo run:android for a development build
+```
+
+### Useful scripts
+
+| Script                      | What it does                                               |
+| --------------------------- | ---------------------------------------------------------- |
+| `npm start`                 | Start the Metro dev server                                 |
+| `npm run typecheck`         | `tsc --noEmit`                                             |
+| `npm run lint` / `lint:fix` | ESLint (Prettier is enforced through ESLint)               |
+| `npm run format`            | Prettier write                                             |
+| `npm run check:contrast`    | Checks every theme text/background pairing against WCAG AA |
+| `npm run validate`          | Typecheck + lint + contrast. Run it before committing.     |
+
+> `/ios` and `/android` are generated (Continuous Native Generation) and git-ignored. Configure native behavior in `app.json`, never by editing those folders.
+
+---
+
+## Folder structure
+
+```
+src/
+├── app/                        Routes only (Expo Router). Each file is a screen.
+│   ├── _layout.tsx             Root: providers, status bar, root native stack
+│   ├── (tabs)/
+│   │   ├── _layout.tsx         Native tab bar (Home, Explore, Saved, Account)
+│   │   ├── (home)/             Home tab: own stack + screen
+│   │   ├── explore/            Placeholder tab
+│   │   ├── saved/              Saved deals (in-memory for now)
+│   │   └── account/            Placeholder tab
+│   ├── deal/[id].tsx           Deal Detail, pushed above the tabs
+│   └── redeem.tsx              "Coming soon" redemption form sheet
+├── components/
+│   ├── primitives/             Lowest-level building blocks: Text, Icon, PressableFeedback,
+│   │                           Screen, ScrollScreen. Platform files live here (.ios.tsx).
+│   ├── ui/                     Generic design-system components: Button, Card, Badge,
+│   │                           CategoryChip, EmptyState, SearchBar, Skeleton, InfoRow, SectionHeader
+│   ├── deals/                  Deal-specific components: DealCard (+ skeleton), DealImage,
+│   │                           CategoryChipList, FeaturedCarousel, terms/business sections
+│   ├── home/                   Home-only composition (header, list states)
+│   └── detail/                 Deal Detail composition (hero, collapsing header, action bar)
+├── data/
+│   ├── models/                 Business, Deal, Category types
+│   ├── mock/                   Fictional businesses, deals, categories, image catalog
+│   └── repositories/           DealsRepository interface + mock implementation
+├── hooks/                      useAsync and data hooks (useDealsByCategory, useDeal, …)
+├── navigation/                 Shared, platform-aware stack header options
+├── state/                      App state providers (SavedDealsProvider)
+├── theme/                      Design tokens + ThemeProvider/useTheme
+└── utils/                      Formatters, haptics (iOS/no-op), contrast math, delay
+scripts/
+└── check-contrast.ts           WCAG AA verification for the palette
+```
+
+**Dependency direction:** `app → components → (theme, data, hooks, utils)`. Screens never import from `data/mock`. All data goes through `dealsRepository` via hooks.
+
+**Conventions**
+
+- Screens (`src/app`) only compose components. They contain no hex colors or raw sizes.
+- Components read every color, size and spacing value from `useTheme()`.
+- Files stay small (all under 250 lines). Platform differences use `.ios.tsx` / `.tsx` file pairs or `Platform.select`, and shared logic and types sit in a `*.types.ts` next to them.
+- Import with the `@/` alias (maps to `src/`).
+
+---
+
+## Design token system
+
+All tokens live in [`src/theme`](src/theme). Components get them through `useTheme()`, which follows the system light/dark setting and re-renders when it changes. The same palette also feeds React Navigation's theme, so native headers and tab bars match.
+
+### Colors ([`colors.ts`](src/theme/colors.ts))
+
+Colors are semantic roles, not raw hues. Each role has a light value and a dark value.
+
+| Role                        | Light                 | Dark                  | Used for                                          |
+| --------------------------- | --------------------- | --------------------- | ------------------------------------------------- |
+| `background`                | `#FFFFFF`             | `#0B0F0D`             | Screen background                                 |
+| `surface`                   | `#F7F8F7`             | `#151A17`             | Search field, unselected chips, tab bar (Android) |
+| `surfaceElevated`           | `#FFFFFF`             | `#1C2320`             | Cards                                             |
+| `text` / `textSecondary`    | `#111827` / `#6B7280` | `#F3F4F6` / `#9CA3AF` | Body and supporting text                          |
+| `primary`                   | `#3DBE7A`             | `#4ED38B`             | Brand **fill**: buttons, selected chips           |
+| `primaryPressed`            | `#2A9A5E`             | `#3DBE7A`             | Pressed brand fill                                |
+| `primaryTint`               | `#E8F7EF`             | `#173323`             | Badges, secondary buttons, tab indicator          |
+| `primaryText`               | `#1E7A48`             | `#6EE7A8`             | Green text and icons on light/dark surfaces       |
+| `onPrimary`                 | `#04220F`             | `#04220F`             | Text and icons on `primary` fills                 |
+| `accentTint` / `accentText` | `#FEF3C7` / `#92400E` | `#3A2E12` / `#FCD34D` | "Free" badges                                     |
+
+**Why `primaryText` and `onPrimary` exist:** the brand green `#3DBE7A` has only about 2.4:1 contrast against white, which fails WCAG AA for text. It is used only as a fill, with deep-green `onPrimary` text on top (7.1:1). Green text uses the darker `primaryText` (5.3:1 on white). `contrastPairs` in `colors.ts` lists every foreground/background pairing the UI uses, and `npm run check:contrast` fails if any pair drops below 4.5:1.
+
+### Spacing, radius and sizes ([`metrics.ts`](src/theme/metrics.ts))
+
+- `spacing`: `xxs 2 · xs 4 · sm 8 · md 12 · lg 16 · xl 20 · xxl 24 · xxxl 32 · huge 48`
+- `radius`: `sm 8 · md 12 · lg 16 · xl 24 · pill`
+- `sizes`: fixed component dimensions: `touchTarget` (44), icon sizes, control heights (36/48/56), card and hero sizes, and the hairline width
+- `opacity`, `motion` (press scale, durations, parallax) and `maxFontScale` (the Dynamic Type cap for dense UI)
+
+### Typography ([`typography.ts`](src/theme/typography.ts))
+
+Variants: `largeTitle`, `title`, `headline`, `body`, `callout`, `caption`, `label`, `badge`. Both platforms use the system font. iOS sizes follow Apple's text styles (SF Pro, e.g. body 17/22). Android follows the Material 3 type scale (Roboto, e.g. body 16/24). Text scales with the user's font-size setting. Chips, badges and the search field cap scaling at 1.3× so they stay usable, and everything else allows up to 2×.
+
+### Elevation ([`shadows.ts`](src/theme/shadows.ts))
+
+The levels are `none`, `sm`, `md` and `lg`. iOS uses soft layered shadows and Android uses Material `elevation`. Dark mode drops shadows and uses a hairline border instead, because shadows don't read on dark backgrounds.
+
+---
+
+## Platform-adaptive behavior
+
+|                | iOS                                                         | Android                                                           |
+| -------------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| Tab bar        | System `UITabBar` (Liquid Glass on iOS 26+), SF Symbols     | Material 3 navigation bar with active indicator, Material Symbols |
+| Headers        | Collapsing large titles, translucent bar (blur on iOS < 26) | Left-aligned Material top app bar                                 |
+| Icons          | SF Symbols via `expo-symbols`                               | Material Icons via `@expo/vector-icons`                           |
+| Press feedback | Subtle scale + dim (Reanimated), haptics on key actions     | Material ripple, no extra haptics                                 |
+| Redeem         | Native form sheet with grabber and detent                   | Material bottom sheet                                             |
+| Back           | Swipe-back gesture, minimal back button                     | Hardware/gesture back pops the native stack                       |
+
+Both platforms run edge-to-edge with safe-area-aware layouts, light and dark mode, Dynamic Type / font scaling, and Reduce Motion (parallax and press-scale turn off; skeletons stop pulsing).
+
+---
+
+## Data layer
+
+- **Models** ([`src/data/models`](src/data/models)): `Business`, `Deal` (discriminated `DealType`: BOGO, percent off, amount off, free) and `Category`. Screens render `DealWithBusiness`, a deal joined with its business and category.
+- **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` provides `getCategories`, `getFeaturedDeals`, `getDealsByCategory`, `getDealById` and `getDealsByIds`. The mock implementation adds 350–750 ms of simulated latency, so loading skeletons get exercised. To connect a backend, implement the interface and change one export in `repositories/index.ts`.
+- **Hooks** ([`src/hooks`](src/hooks)): `useAsync` tracks loading, success and error states with `reload()`, and it drops results from requests that have been superseded. Thin hooks such as `useDealsByCategory` wrap the repository.
+- **Mock content:** 15 **fictional** businesses in the made-up town of Willow Bend, with 19 deals. Photos are from Unsplash and load through `expo-image` with precomputed blurhash placeholders.
+
+---
+
+## Accessibility
+
+- Every interactive element has an `accessibilityRole` and a label, plus state (`selected`, `disabled`, `busy`) where it applies.
+- Deal cards read as one descriptive sentence, e.g. _"BOGO, Buy one latte, get one free, at Daybreak Ritual Coffee, Coffee & Treats, 0.2 mi away"_.
+- Touch targets are at least 44pt. Chips use `hitSlop` to reach that size without growing visually.
+- Section titles are marked as headers for screen-reader rotor navigation.
+- Every color pairing meets WCAG AA, and `npm run check:contrast` enforces it.
+
+---
+
+## Known Phase 1 limitations
+
+- Search is UI only, and distance is a placeholder value. There is no location service yet.
+- Saved deals live in memory and reset when the app restarts.
+- Redemption, accounts and Explore are placeholders.
+- `NativeTabs` imports from `expo-router/unstable-native-tabs`, its SDK 57 location. The API becomes stable at `expo-router/native-tabs` in SDK 58.
