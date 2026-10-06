@@ -6,3 +6,4 @@ export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
+export { InfoRow, type InfoRowProps } from './InfoRow';

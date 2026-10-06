@@ -43,7 +43,6 @@ function RootStack() {
             sheetAllowedDetents: [0.5],
             sheetGrabberVisible: true,
             sheetCornerRadius: radius.xl,
-            contentStyle: { backgroundColor: colors.surfaceElevated },
           }}
         />
       </Stack>

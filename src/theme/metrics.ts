@@ -48,6 +48,8 @@ export const opacity = {
 
 export const motion = {
   pressScale: 0.97,
+  /** Hero image moves at this fraction of the scroll speed. */
+  parallax: 0.4,
   duration: { fast: 120, normal: 220, slow: 900 },
 } as const;
 
