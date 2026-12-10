@@ -184,6 +184,8 @@ Both platforms run edge-to-edge with safe-area-aware layouts, light and dark mod
 
 ## Data layer
 
+See [docs/DIAGRAMS.md](docs/DIAGRAMS.md) for the database diagrams, system architecture and core flows.
+
 - **Models** ([`src/data/models`](src/data/models)): `Business`, `BusinessLocation`, `Deal` (discriminated `DealType`: BOGO, percent off, amount off, free) and `Category`. Screens render `DealWithBusiness`, a deal joined with its business, category and closest location.
 - **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` is the only way screens get deals. The Supabase version calls the database; the mock version returns sample data with simulated latency.
 - **Location** ([`SearchOriginProvider`](src/state/SearchOriginProvider.tsx)): distances are measured from the person when they share their location and are within 50 miles of an area, otherwise from the center of Summerlin. The position is sent with searches and never stored.
