@@ -20,9 +20,11 @@ This repository holds **Phase 1**. It sets up the design system, platform-adapti
 ### Prerequisites
 
 - Node.js 20 LTS or newer, plus npm
-- **iOS:** macOS with Xcode 16+ and at least one iOS Simulator runtime (Xcode → Settings → Components)
+- **iOS:** Xcode and at least one iOS Simulator runtime (Xcode → Settings → Components). The Xcode version depends on how you run the app:
+  - **Expo Go on the simulator** (`npm run ios`): nothing is compiled locally, so an older Xcode such as 26.3 (macOS 15.6+) can be used
+  - **Development build** (`npx expo run:ios`): Xcode 26.4+, which needs macOS 26.2+
 - **Android:** Android Studio with an emulator (AVD) running a recent Android image. Set `ANDROID_HOME`, and put `platform-tools` and `emulator` on your `PATH`.
-- Optional: **Expo Go** (SDK 57) on a simulator or device, for the fastest start
+- **Expo Go** (SDK 57), for the fastest start. `npm run ios` and `npm run android` install it on the simulator or emulator. On a physical iPhone, it requires an Apple Developer Program membership.
 
 ### Install
 
