@@ -6,14 +6,16 @@ import { useTheme } from '@/theme';
 
 const SKELETON_ROWS = 4;
 
-export interface NearbyListStatusProps {
+export interface DealFeedStatusProps {
   status: 'loading' | 'error' | 'success';
   onRetry: () => void;
+  /** Label for the button that clears the filters, e.g. "Show all deals". */
+  showAllLabel: string;
   onShowAll: () => void;
 }
 
-/** What the nearby feed shows when it has no rows: skeletons, an error, or an empty category. */
-export function NearbyListStatus({ status, onRetry, onShowAll }: NearbyListStatusProps) {
+/** What a deal feed shows when it has no rows: skeletons, an error, or no matches. */
+export function DealFeedStatus({ status, onRetry, showAllLabel, onShowAll }: DealFeedStatusProps) {
   const { spacing } = useTheme();
 
   if (status === 'loading') {
@@ -40,15 +42,15 @@ export function NearbyListStatus({ status, onRetry, onShowAll }: NearbyListStatu
   return (
     <EmptyState
       icon="sparkles"
-      title="No deals here yet"
-      message="New offers drop every week. Try another category for now."
-      action={{ title: 'Show all deals', onPress: onShowAll }}
+      title="No deals match"
+      message="Try removing a filter to see more offers nearby."
+      action={{ title: showAllLabel, onPress: onShowAll }}
     />
   );
 }
 
 /** Vertical gap between feed rows. */
-export function NearbyListSeparator() {
+export function DealFeedSeparator() {
   const { spacing } = useTheme();
   return <View style={{ height: spacing.md }} />;
 }

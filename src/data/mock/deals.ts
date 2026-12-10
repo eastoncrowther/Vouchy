@@ -1,75 +1,11 @@
-import type { Deal, DealTerms } from '../models';
+import type { Deal } from '../models';
 
+import { daysFromNow, terms } from './dealTerms';
+import { foodDeals } from './foodDeals';
 import { images } from './images';
 
-/** End of the local day `days` from now, so mock deals never go stale. */
-function daysFromNow(days: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  date.setHours(23, 59, 0, 0);
-  return date.toISOString();
-}
-
-const STANDARD_FINE_PRINT = [
-  'Show this deal in the Vouchy app at checkout.',
-  'Cannot be combined with other offers.',
-] as const;
-
-function terms(overrides: Partial<DealTerms> & Pick<DealTerms, 'expiresAt'>): DealTerms {
-  return {
-    maxRedemptionsPerMember: 1,
-    limitPeriod: 'month',
-    blackoutDays: [],
-    finePrint: STANDARD_FINE_PRINT,
-    ...overrides,
-  };
-}
-
 export const deals: readonly Deal[] = [
-  {
-    id: 'd-brickember-bogo',
-    businessId: 'b-brickember',
-    title: 'Buy one large pizza, get one free',
-    description: 'Any two large pies, any toppings. The lower-priced pizza is on us.',
-    type: { kind: 'bogo' },
-    image: images.pizzaRustic,
-    isFeatured: true,
-    terms: terms({
-      expiresAt: daysFromNow(21),
-      blackoutDays: [5, 6],
-      finePrint: [...STANDARD_FINE_PRINT, 'Dine-in or pickup only.'],
-    }),
-  },
-  {
-    id: 'd-tallstack-fries',
-    businessId: 'b-tallstack',
-    title: 'Free fries with any burger',
-    description: 'Upgrade any burger order with a regular side of hand-cut fries.',
-    type: { kind: 'free' },
-    image: images.burger,
-    isFeatured: false,
-    terms: terms({ expiresAt: daysFromNow(30), limitPeriod: 'week' }),
-  },
-  {
-    id: 'd-calle-verde-tuesday',
-    businessId: 'b-calle-verde',
-    title: '20% off your order',
-    description: 'Twenty percent off the whole ticket, drinks included.',
-    type: { kind: 'percentOff', percent: 20 },
-    image: images.tacos,
-    isFeatured: true,
-    terms: terms({ expiresAt: daysFromNow(14), blackoutDays: [0] }),
-  },
-  {
-    id: 'd-calle-verde-family',
-    businessId: 'b-calle-verde',
-    title: '$5 off a family taco platter',
-    description: 'Twelve tacos, rice, beans and salsa bar for the table.',
-    type: { kind: 'amountOff', amount: 5 },
-    image: images.sharedPlates,
-    isFeatured: false,
-    terms: terms({ expiresAt: daysFromNow(45) }),
-  },
+  ...foodDeals,
   {
     id: 'd-daybreak-latte',
     businessId: 'b-daybreak',
@@ -219,5 +155,35 @@ export const deals: readonly Deal[] = [
     image: images.produce,
     isFeatured: false,
     terms: terms({ expiresAt: daysFromNow(8), limitPeriod: 'week' }),
+  },
+  {
+    id: 'd-ironleaf-pass',
+    businessId: 'b-ironleaf',
+    title: 'Free day pass',
+    description: 'Full gym floor access plus one drop-in class.',
+    type: { kind: 'free' },
+    image: images.gym,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(40), limitPeriod: 'lifetime' }),
+  },
+  {
+    id: 'd-mudpaw-groom',
+    businessId: 'b-mudpaw',
+    title: '$15 off a full groom',
+    description: 'Bath, brush-out, trim and nails for dogs of any size.',
+    type: { kind: 'amountOff', amount: 15 },
+    image: images.petGrooming,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(26) }),
+  },
+  {
+    id: 'd-brightsweep-first',
+    businessId: 'b-brightsweep',
+    title: '25% off your first home clean',
+    description: 'One standard whole-home clean for new customers.',
+    type: { kind: 'percentOff', percent: 25 },
+    image: images.cleaning,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(33), limitPeriod: 'lifetime' }),
   },
 ];

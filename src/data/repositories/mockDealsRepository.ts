@@ -1,9 +1,17 @@
 import { delay } from '@/utils/delay';
+import { isOpenAt } from '@/utils/openingHours';
 
 import { businesses } from '../mock/businesses';
-import { categories } from '../mock/categories';
+import { categories, foodTypes } from '../mock/categories';
 import { deals } from '../mock/deals';
-import type { Business, Category, CategoryId, Deal, DealWithBusiness } from '../models';
+import type {
+  Business,
+  Category,
+  CategoryId,
+  Deal,
+  DealFilters,
+  DealWithBusiness,
+} from '../models';
 
 import type { DealsRepository } from './DealsRepository';
 
@@ -22,9 +30,20 @@ function withBusiness(deal: Deal): DealWithBusiness {
   return { ...deal, business, category };
 }
 
+/** Sorted nearest first; filtering keeps that order. */
 const allDeals: DealWithBusiness[] = deals
   .map(withBusiness)
   .sort((a, b) => a.business.distanceMiles - b.business.distanceMiles);
+
+function matches({ business, type }: DealWithBusiness, filters: DealFilters): boolean {
+  const { category, foodType, offer, openNow } = filters;
+  return (
+    (category === 'all' || business.categoryId === category) &&
+    (foodType === 'all' || (business.foodTypes?.includes(foodType) ?? false)) &&
+    (offer === null || type.kind === offer) &&
+    (!openNow || isOpenAt(business.hours))
+  );
+}
 
 function simulateNetwork(): Promise<void> {
   return delay(LATENCY_MS.min + Math.random() * (LATENCY_MS.max - LATENCY_MS.min));
@@ -36,16 +55,19 @@ export const mockDealsRepository: DealsRepository = {
     return [...categories];
   },
 
+  async getFoodTypes() {
+    await simulateNetwork();
+    return [...foodTypes];
+  },
+
   async getFeaturedDeals() {
     await simulateNetwork();
     return allDeals.filter((deal) => deal.isFeatured);
   },
 
-  async getDealsByCategory(category) {
+  async getDeals(filters) {
     await simulateNetwork();
-    return category === 'all'
-      ? [...allDeals]
-      : allDeals.filter((deal) => deal.business.categoryId === category);
+    return allDeals.filter((deal) => matches(deal, filters));
   },
 
   async getDealById(id) {

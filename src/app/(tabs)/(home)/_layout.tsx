@@ -7,6 +7,7 @@ export default function HomeStackLayout() {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" options={{ title: 'Vouchy' }} />
+      <Stack.Screen name="food" options={{ title: 'Food' }} />
     </Stack>
   );
 }

@@ -34,6 +34,8 @@ export const iconMap = {
   food: { ios: 'fork.knife', android: 'restaurant' },
   coffee: { ios: 'cup.and.saucer', android: 'local-cafe' },
   entertainment: { ios: 'theatermasks', android: 'theaters' },
+  wellness: { ios: 'figure.mind.and.body', android: 'spa' },
+  bogo: { ios: 'plus.square.on.square', android: 'library-add' },
   services: { ios: 'wrench.and.screwdriver', android: 'handyman' },
   retail: { ios: 'bag', android: 'shopping-bag' },
 } as const satisfies Record<string, { ios: SFSymbol; android: MaterialIconName }>;

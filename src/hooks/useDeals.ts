@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import type { CategoryFilter } from '@/data/models';
+import type { DealFilters } from '@/data/models';
 import { dealsRepository } from '@/data/repositories';
 
 import { useAsync } from './useAsync';
@@ -9,12 +9,20 @@ export function useCategories() {
   return useAsync(dealsRepository.getCategories);
 }
 
+export function useFoodTypes() {
+  return useAsync(dealsRepository.getFoodTypes);
+}
+
 export function useFeaturedDeals() {
   return useAsync(dealsRepository.getFeaturedDeals);
 }
 
-export function useDealsByCategory(category: CategoryFilter) {
-  const load = useCallback(() => dealsRepository.getDealsByCategory(category), [category]);
+/** Deals matching every filter, nearest first. */
+export function useDeals({ category, foodType, offer, openNow }: DealFilters) {
+  const load = useCallback(
+    () => dealsRepository.getDeals({ category, foodType, offer, openNow }),
+    [category, foodType, offer, openNow],
+  );
   return useAsync(load);
 }
 

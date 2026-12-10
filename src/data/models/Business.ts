@@ -1,4 +1,4 @@
-import type { CategoryId } from './Category';
+import type { CategoryId, FoodTypeId } from './Category';
 
 /** 0 = Sunday … 6 = Saturday, matching `Date#getDay()`. */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -26,6 +26,8 @@ export interface Business {
   id: string;
   name: string;
   categoryId: CategoryId;
+  /** Set on food businesses only. A business can match several types. */
+  foodTypes?: readonly FoodTypeId[];
   tagline: string;
   address: Address;
   /** Indexed by `Weekday`; `null` means closed that day. */

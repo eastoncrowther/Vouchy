@@ -1,9 +1,17 @@
-import type { Category } from '../models';
+import type { Category, FoodType } from '../models';
 
 export const categories: readonly Category[] = [
   { id: 'food', name: 'Food' },
-  { id: 'coffee-treats', name: 'Coffee & Treats' },
-  { id: 'entertainment', name: 'Entertainment' },
+  { id: 'drinks-sweets', name: 'Drinks & Sweets' },
+  { id: 'things-to-do', name: 'Things to Do' },
+  { id: 'beauty-health-fitness', name: 'Beauty, Health & Fitness' },
   { id: 'services', name: 'Services' },
-  { id: 'retail', name: 'Retail' },
+  { id: 'shopping', name: 'Shopping' },
+];
+
+export const foodTypes: readonly FoodType[] = [
+  { id: 'burgers-sandwiches', name: 'Burgers & Sandwiches' },
+  { id: 'pizza', name: 'Pizza' },
+  { id: 'restaurants', name: 'Restaurants' },
+  { id: 'fast-food', name: 'Fast Food' },
 ];

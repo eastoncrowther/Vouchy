@@ -5,10 +5,11 @@ import { formatDealBadge, formatDistance } from '@/utils/formatters';
 
 export const categoryIcons: Record<CategoryId, IconName> = {
   food: 'food',
-  'coffee-treats': 'coffee',
-  entertainment: 'entertainment',
+  'drinks-sweets': 'coffee',
+  'things-to-do': 'entertainment',
+  'beauty-health-fitness': 'wellness',
   services: 'services',
-  retail: 'retail',
+  shopping: 'retail',
 };
 
 export function dealBadgeTone(type: DealType): BadgeTone {

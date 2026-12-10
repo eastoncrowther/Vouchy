@@ -30,4 +30,9 @@ export const images = {
   apparel: unsplash('1441986300917-64674bd600d8', 'L8Acxh%NR%oe~qxvWBWVIoRjf5t6'),
   garden: unsplash('1416879595882-3373a0480b5b', 'LJBgJK4mMc_4xus:Rj%3?wV?M{t8'),
   produce: unsplash('1542838132-92c53300491e', 'LJDI:IpFtet2%LWBNaay~Tt6xrjs'),
+  sandwich: unsplash('1528735602780-2552fd46c7af', 'LLGkgz039Z-S}=9bI@nN4;xB%Mo0'),
+  friedChicken: unsplash('1626082927389-6cd097cdc6ec', 'LCG@Y%T|2w~ANd~AEgr=yDJAM{nO'),
+  petGrooming: unsplash('1516734212186-a967f81ad0d7', 'LNIOa^?w?wM{?vfkayV?NGRPRiWB'),
+  cleaning: unsplash('1581578731548-c64695cc6952', 'LGEyb@%#00?a~q%gR-t7IoWA%2xv'),
+  gym: unsplash('1534438327276-14e5300c3a48', 'LOEyVt4.t8ad_NM{ozWAWBW=WBof'),
 } as const satisfies Record<string, RemoteImage>;

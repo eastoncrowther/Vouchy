@@ -1,4 +1,4 @@
-import type { Category, CategoryFilter, DealWithBusiness } from '../models';
+import type { Category, DealFilters, DealWithBusiness, FoodType } from '../models';
 
 /**
  * The only way screens access deal data. Swap the implementation exported from
@@ -6,9 +6,10 @@ import type { Category, CategoryFilter, DealWithBusiness } from '../models';
  */
 export interface DealsRepository {
   getCategories(): Promise<Category[]>;
+  getFoodTypes(): Promise<FoodType[]>;
   getFeaturedDeals(): Promise<DealWithBusiness[]>;
-  /** Deals sorted nearest first. `'all'` returns every deal. */
-  getDealsByCategory(category: CategoryFilter): Promise<DealWithBusiness[]>;
+  /** Deals matching every filter, always sorted nearest first. */
+  getDeals(filters: DealFilters): Promise<DealWithBusiness[]>;
   getDealById(id: string): Promise<DealWithBusiness | null>;
   getDealsByIds(ids: readonly string[]): Promise<DealWithBusiness[]>;
 }

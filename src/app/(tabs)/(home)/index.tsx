@@ -1,35 +1,47 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, RefreshControl, View } from 'react-native';
 
-import { DealCard } from '@/components/deals/DealCard';
+import { DealFeed } from '@/components/deals/DealFeed';
 import { HomeHeader } from '@/components/home/HomeHeader';
-import { NearbyListSeparator, NearbyListStatus } from '@/components/home/NearbyListStatus';
 import type { CategoryFilter, DealWithBusiness } from '@/data/models';
-import { useCategories, useDealsByCategory, useFeaturedDeals } from '@/hooks/useDeals';
-import { useTheme } from '@/theme';
+import { useCategories, useDeals, useFeaturedDeals } from '@/hooks/useDeals';
+import { useOfferFilters } from '@/hooks/useOfferFilters';
 import { greeting } from '@/utils/formatters';
 
 /** Placeholder until location services arrive in a later phase. */
 const LOCATION_NAME = 'Willow Bend';
 
 export default function HomeScreen() {
-  const { colors, spacing } = useTheme();
   const [category, setCategory] = useState<CategoryFilter>('all');
-  const [refreshing, setRefreshing] = useState(false);
+  const offerFilters = useOfferFilters();
+  const { offer, openNow } = offerFilters;
 
   const categories = useCategories();
   const featured = useFeaturedDeals();
-  const nearby = useDealsByCategory(category);
+  const nearby = useDeals({ category, foodType: 'all', offer, openNow });
 
-  // Hide the pull-to-refresh spinner once the feed has reloaded.
-  if (refreshing && nearby.status !== 'loading') setRefreshing(false);
+  const isFiltering = category !== 'all' || offerFilters.isActive;
 
-  const refresh = () => {
-    setRefreshing(true);
+  const refreshHeader = () => {
     categories.reload();
     featured.reload();
-    nearby.reload();
+  };
+
+  const selectCategory = (next: CategoryFilter) => {
+    if (next !== 'food') {
+      setCategory(next);
+      return;
+    }
+    // Food has its own types, so it opens a screen and takes the active offer filters along.
+    router.push({
+      pathname: '/food',
+      params: { ...(offer && { offer }), ...(openNow && { openNow: 'true' }) },
+    });
+  };
+
+  const showAll = () => {
+    setCategory('all');
+    offerFilters.clear();
   };
 
   const openDeal = (deal: DealWithBusiness) =>
@@ -41,46 +53,25 @@ export default function HomeScreen() {
   return (
     <>
       <Stack.Screen options={{ title: greeting() }} />
-      <FlatList
-        data={nearby.data ?? []}
-        keyExtractor={(deal) => deal.id}
-        renderItem={({ item }) => (
-          <View style={{ paddingHorizontal: spacing.lg }}>
-            <DealCard deal={item} onPress={openDeal} />
-          </View>
-        )}
-        ItemSeparatorComponent={NearbyListSeparator}
-        ListHeaderComponent={
+      <DealFeed
+        deals={nearby}
+        onPressDeal={openDeal}
+        onRefresh={refreshHeader}
+        showAllLabel="Show all deals"
+        onShowAll={showAll}
+        header={
           <HomeHeader
             locationName={LOCATION_NAME}
             // Without categories we still offer "All" rather than spinning forever.
             categories={categories.status === 'error' ? [] : categories.data}
             selectedCategory={category}
-            onSelectCategory={setCategory}
+            onSelectCategory={selectCategory}
+            offerFilters={offerFilters}
             featuredDeals={featured.data}
-            showFeatured={featured.status !== 'error'}
+            // Hidden while filtering so the results sit right below the filters.
+            showFeatured={!isFiltering && featured.status !== 'error'}
             onPressDeal={openDeal}
             nearbyTitle={selectedName ? `Nearby: ${selectedName}` : 'Nearby deals'}
-          />
-        }
-        ListEmptyComponent={
-          <NearbyListStatus
-            status={nearby.status}
-            onRetry={nearby.reload}
-            onShowAll={() => setCategory('all')}
-          />
-        }
-        contentContainerStyle={{ paddingBottom: spacing.xxl }}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refresh}
-            tintColor={colors.primaryText}
-            colors={[colors.primaryText]}
-            progressBackgroundColor={colors.surfaceElevated}
           />
         }
       />

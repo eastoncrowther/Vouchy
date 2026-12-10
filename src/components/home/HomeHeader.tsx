@@ -2,9 +2,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { CategoryChipList } from '@/components/deals/CategoryChipList';
 import { FeaturedCarousel } from '@/components/deals/FeaturedCarousel';
+import { OfferChipList } from '@/components/deals/OfferChipList';
 import { Icon, Text } from '@/components/primitives';
 import { SearchBar, SectionHeader } from '@/components/ui';
 import type { Category, CategoryFilter, DealWithBusiness } from '@/data/models';
+import type { OfferFilters } from '@/hooks/useOfferFilters';
 import { useTheme } from '@/theme';
 
 export interface HomeHeaderProps {
@@ -12,8 +14,9 @@ export interface HomeHeaderProps {
   categories: Category[] | undefined;
   selectedCategory: CategoryFilter;
   onSelectCategory: (category: CategoryFilter) => void;
+  offerFilters: OfferFilters;
   featuredDeals: DealWithBusiness[] | undefined;
-  /** False when featured deals failed to load; the section is hidden. */
+  /** False while filtering, or when featured deals failed to load. */
   showFeatured: boolean;
   onPressDeal: (deal: DealWithBusiness) => void;
   nearbyTitle: string;
@@ -25,6 +28,7 @@ export function HomeHeader({
   categories,
   selectedCategory,
   onSelectCategory,
+  offerFilters,
   featuredDeals,
   showFeatured,
   onPressDeal,
@@ -43,11 +47,14 @@ export function HomeHeader({
         <SearchBar />
       </View>
 
-      <CategoryChipList
-        categories={categories}
-        selected={selectedCategory}
-        onSelect={onSelectCategory}
-      />
+      <View style={{ gap: spacing.md }}>
+        <CategoryChipList
+          categories={categories}
+          selected={selectedCategory}
+          onSelect={onSelectCategory}
+        />
+        <OfferChipList filters={offerFilters} />
+      </View>
 
       {showFeatured ? (
         <View style={{ gap: spacing.sm }}>

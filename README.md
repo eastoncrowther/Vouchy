@@ -75,7 +75,7 @@ src/
 │   ├── _layout.tsx             Root: providers, status bar, root native stack
 │   ├── (tabs)/
 │   │   ├── _layout.tsx         Native tab bar (Home, Explore, Saved, Account)
-│   │   ├── (home)/             Home tab: own stack + screen
+│   │   ├── (home)/             Home tab: own stack, Home and Food screens
 │   │   ├── explore/            Placeholder tab
 │   │   ├── saved/              Saved deals (in-memory for now)
 │   │   └── account/            Placeholder tab
@@ -87,18 +87,18 @@ src/
 │   ├── ui/                     Generic design-system components: Button, Card, Badge,
 │   │                           CategoryChip, EmptyState, SearchBar, Skeleton, InfoRow, SectionHeader
 │   ├── deals/                  Deal-specific components: DealCard (+ skeleton), DealImage,
-│   │                           CategoryChipList, FeaturedCarousel, terms/business sections
-│   ├── home/                   Home-only composition (header, list states)
+│   │                           DealFeed, filter chip rows, FeaturedCarousel, terms/business sections
+│   ├── home/                   Home-only composition (header)
 │   └── detail/                 Deal Detail composition (hero, collapsing header, action bar)
 ├── data/
 │   ├── models/                 Business, Deal, Category types
 │   ├── mock/                   Fictional businesses, deals, categories, image catalog
 │   └── repositories/           DealsRepository interface + mock implementation
-├── hooks/                      useAsync and data hooks (useDealsByCategory, useDeal, …)
+├── hooks/                      useAsync and data hooks (useDeals, useDeal, useOfferFilters, …)
 ├── navigation/                 Shared, platform-aware stack header options
 ├── state/                      App state providers (SavedDealsProvider)
 ├── theme/                      Design tokens + ThemeProvider/useTheme
-└── utils/                      Formatters, haptics (iOS/no-op), contrast math, delay
+└── utils/                      Formatters, opening hours, haptics (iOS/no-op), contrast math, delay
 scripts/
 └── check-contrast.ts           WCAG AA verification for the palette
 ```
@@ -172,9 +172,10 @@ Both platforms run edge-to-edge with safe-area-aware layouts, light and dark mod
 ## Data layer
 
 - **Models** ([`src/data/models`](src/data/models)): `Business`, `Deal` (discriminated `DealType`: BOGO, percent off, amount off, free) and `Category`. Screens render `DealWithBusiness`, a deal joined with its business and category.
-- **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` provides `getCategories`, `getFeaturedDeals`, `getDealsByCategory`, `getDealById` and `getDealsByIds`. The mock implementation adds 350–750 ms of simulated latency, so loading skeletons get exercised. To connect a backend, implement the interface and change one export in `repositories/index.ts`.
-- **Hooks** ([`src/hooks`](src/hooks)): `useAsync` tracks loading, success and error states with `reload()`, and it drops results from requests that have been superseded. Thin hooks such as `useDealsByCategory` wrap the repository.
-- **Mock content:** 15 **fictional** businesses in the made-up town of Willow Bend, with 19 deals. Photos are from Unsplash and load through `expo-image` with precomputed blurhash placeholders.
+- **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` provides `getCategories`, `getFoodTypes`, `getFeaturedDeals`, `getDeals`, `getDealById` and `getDealsByIds`. The mock implementation adds 350–750 ms of simulated latency, so loading skeletons get exercised. To connect a backend, implement the interface and change one export in `repositories/index.ts`.
+- **Hooks** ([`src/hooks`](src/hooks)): `useAsync` tracks loading, success and error states with `reload()`, and it drops results from requests that have been superseded. Thin hooks such as `useDeals` wrap the repository.
+- **Filters:** `getDeals` takes a category, food type, offer (free or buy one get one) and "open now". Filters combine, and results are always nearest first. Only Food has sub-types: its chip opens the Food screen, and the other categories filter Home in place. "Open now" compares business hours with the phone's clock and doesn't consider a deal's blackout days.
+- **Mock content:** 21 **fictional** businesses in the made-up town of Willow Bend, with 25 deals. Photos are from Unsplash and load through `expo-image` with precomputed blurhash placeholders.
 
 ---
 

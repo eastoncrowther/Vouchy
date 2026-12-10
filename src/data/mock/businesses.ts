@@ -2,27 +2,10 @@
  * Fictional businesses. Names, addresses and the town of Willow Bend are
  * invented for demo purposes and do not refer to real companies.
  */
-import type { Address, Business, OpeningHours } from '../models';
+import type { Business } from '../models';
 
+import { address, h, week } from './businessFields';
 import { images } from './images';
-
-type WeekHours = Business['hours'];
-
-/** Builds a week from weekday hours plus optional weekend overrides. */
-function week(
-  weekday: OpeningHours | null,
-  weekend: { sat?: OpeningHours | null; sun?: OpeningHours | null } = {},
-): WeekHours {
-  const sat = weekend.sat === undefined ? weekday : weekend.sat;
-  const sun = weekend.sun === undefined ? weekday : weekend.sun;
-  return [sun, weekday, weekday, weekday, weekday, weekday, sat];
-}
-
-const h = (open: string, close: string): OpeningHours => ({ open, close });
-
-function address(street: string): Address {
-  return { street, city: 'Willow Bend', region: 'OR', postalCode: '97999' };
-}
 
 export const businesses: readonly Business[] = [
   // Food
@@ -30,6 +13,7 @@ export const businesses: readonly Business[] = [
     id: 'b-brickember',
     name: 'Brickember Pizza Co.',
     categoryId: 'food',
+    foodTypes: ['pizza', 'restaurants'],
     tagline: 'Wood-fired pies and garden salads',
     address: address('214 Juniper Ave'),
     hours: week(h('11:00', '22:00'), { sun: h('12:00', '21:00') }),
@@ -40,6 +24,7 @@ export const businesses: readonly Business[] = [
     id: 'b-tallstack',
     name: 'Tallstack Burger Bar',
     categoryId: 'food',
+    foodTypes: ['burgers-sandwiches', 'fast-food'],
     tagline: 'Smash burgers, hand-cut fries, thick shakes',
     address: address('88 Cannery Row'),
     hours: week(h('11:00', '23:00')),
@@ -50,17 +35,51 @@ export const businesses: readonly Business[] = [
     id: 'b-calle-verde',
     name: 'Calle Verde Taquería',
     categoryId: 'food',
+    foodTypes: ['restaurants'],
     tagline: 'Street tacos and fresh-pressed tortillas',
     address: address('1530 Alder St'),
     hours: week(h('10:00', '21:00'), { sun: null }),
     distanceMiles: 0.8,
     image: images.tacos,
   },
-  // Coffee & Treats
+  {
+    id: 'b-pepperwick',
+    name: 'Pepperwick Slice Shop',
+    categoryId: 'food',
+    foodTypes: ['pizza', 'fast-food'],
+    tagline: 'New York-style slices, hot and fast',
+    address: address('17 Depot St'),
+    hours: week(h('11:00', '23:00'), { sat: h('11:00', '02:00') }),
+    distanceMiles: 1.5,
+    image: images.pizza,
+  },
+  {
+    id: 'b-hollow-oak',
+    name: 'Hollow Oak Deli',
+    categoryId: 'food',
+    foodTypes: ['burgers-sandwiches'],
+    tagline: 'Pressed sandwiches and house-made pickles',
+    address: address('226 Juniper Ave'),
+    hours: week(h('08:00', '17:00'), { sun: null }),
+    distanceMiles: 0.5,
+    image: images.sandwich,
+  },
+  {
+    id: 'b-cluckwell',
+    name: 'Cluckwell Fried Chicken',
+    categoryId: 'food',
+    foodTypes: ['fast-food'],
+    tagline: 'Crispy chicken buckets, ready when you are',
+    address: address('1875 Orchard Pkwy'),
+    hours: week(h('10:30', '24:00')),
+    distanceMiles: 2.6,
+    image: images.friedChicken,
+  },
+  // Drinks & Sweets
   {
     id: 'b-daybreak',
     name: 'Daybreak Ritual Coffee',
-    categoryId: 'coffee-treats',
+    categoryId: 'drinks-sweets',
     tagline: 'Small-batch roasts and slow mornings',
     address: address('9 Millpond Ln'),
     hours: week(h('06:30', '16:00'), { sat: h('07:00', '15:00'), sun: h('08:00', '14:00') }),
@@ -70,7 +89,7 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-crumb-kettle',
     name: 'Crumb & Kettle Bakehouse',
-    categoryId: 'coffee-treats',
+    categoryId: 'drinks-sweets',
     tagline: 'Cookies, layer cakes and loose-leaf tea',
     address: address('402 Hazel Ct'),
     hours: week(h('07:00', '18:00'), { sun: null }),
@@ -80,18 +99,18 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-twin-cone',
     name: 'Twin Cone Creamery',
-    categoryId: 'coffee-treats',
+    categoryId: 'drinks-sweets',
     tagline: 'Churned-in-house ice cream and cupcakes',
     address: address('77 Lakeshore Blvd'),
     hours: week(h('12:00', '21:00'), { sat: h('11:00', '22:00'), sun: h('11:00', '22:00') }),
     distanceMiles: 2.3,
     image: images.iceCream,
   },
-  // Entertainment
+  // Things to Do
   {
     id: 'b-lanternfly',
     name: 'Lanternfly Cinema',
-    categoryId: 'entertainment',
+    categoryId: 'things-to-do',
     tagline: 'Independent films in a restored 1940s theater',
     address: address('600 Main St'),
     hours: week(h('14:00', '23:00'), { sat: h('11:00', '23:30'), sun: h('11:00', '22:00') }),
@@ -101,7 +120,7 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-pixel-harbor',
     name: 'Pixel Harbor Arcade',
-    categoryId: 'entertainment',
+    categoryId: 'things-to-do',
     tagline: 'Retro cabinets, pinball and console nights',
     address: address('33 Foundry Way'),
     hours: week(h('15:00', '23:00'), { sat: h('12:00', '24:00'), sun: h('12:00', '22:00') }),
@@ -111,18 +130,18 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-copperline',
     name: 'Copperline Music Hall',
-    categoryId: 'entertainment',
+    categoryId: 'things-to-do',
     tagline: 'Live local bands, five nights a week',
     address: address('1201 River Rd'),
     hours: week(h('18:00', '24:00'), { sun: null }),
     distanceMiles: 2.7,
     image: images.concert,
   },
-  // Services
+  // Beauty, Health & Fitness
   {
     id: 'b-fadeline',
     name: 'Fadeline Barber Studio',
-    categoryId: 'services',
+    categoryId: 'beauty-health-fitness',
     tagline: 'Classic cuts and hot-towel shaves',
     address: address('58 Birch St'),
     hours: week(h('09:00', '19:00'), { sun: null }),
@@ -132,13 +151,24 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-stillbrook',
     name: 'Stillbrook Day Spa',
-    categoryId: 'services',
+    categoryId: 'beauty-health-fitness',
     tagline: 'Massage, facials and a quiet hour to yourself',
     address: address('310 Cedar Hollow Dr'),
     hours: week(h('10:00', '20:00'), { sun: h('10:00', '17:00') }),
     distanceMiles: 1.9,
     image: images.spa,
   },
+  {
+    id: 'b-ironleaf',
+    name: 'Ironleaf Fitness',
+    categoryId: 'beauty-health-fitness',
+    tagline: 'Open gym floor and small-group classes',
+    address: address('740 Foundry Way'),
+    hours: week(h('05:00', '22:00'), { sat: h('07:00', '20:00'), sun: h('07:00', '20:00') }),
+    distanceMiles: 1.3,
+    image: images.gym,
+  },
+  // Services
   {
     id: 'b-glimmerwash',
     name: 'Glimmerwash Auto Spa',
@@ -149,11 +179,31 @@ export const businesses: readonly Business[] = [
     distanceMiles: 3.4,
     image: images.carWash,
   },
-  // Retail
+  {
+    id: 'b-mudpaw',
+    name: 'Mudpaw Pet Grooming',
+    categoryId: 'services',
+    tagline: 'Baths, trims and very good dogs',
+    address: address('63 Hazel Ct'),
+    hours: week(h('09:00', '18:00'), { sun: null }),
+    distanceMiles: 1.0,
+    image: images.petGrooming,
+  },
+  {
+    id: 'b-brightsweep',
+    name: 'Brightsweep Home Cleaning',
+    categoryId: 'services',
+    tagline: 'Whole-home cleans by a local crew',
+    address: address('415 Station St'),
+    hours: week(h('08:00', '18:00'), { sun: null }),
+    distanceMiles: 2.2,
+    image: images.cleaning,
+  },
+  // Shopping
   {
     id: 'b-thread-thimble',
     name: 'Thread & Thimble Outfitters',
-    categoryId: 'retail',
+    categoryId: 'shopping',
     tagline: 'Everyday basics and locally made goods',
     address: address('145 Market Sq'),
     hours: week(h('10:00', '19:00'), { sun: h('11:00', '17:00') }),
@@ -163,7 +213,7 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-mossgrove',
     name: 'Mossgrove Garden Supply',
-    categoryId: 'retail',
+    categoryId: 'shopping',
     tagline: 'Houseplants, seeds and potting soil',
     address: address('980 Fernwood Rd'),
     hours: week(h('08:00', '18:00')),
@@ -173,7 +223,7 @@ export const businesses: readonly Business[] = [
   {
     id: 'b-greenhollow',
     name: 'Greenhollow Market',
-    categoryId: 'retail',
+    categoryId: 'shopping',
     tagline: 'Neighborhood grocer with a farm-fresh produce wall',
     address: address('51 Station St'),
     hours: week(h('07:00', '22:00')),

@@ -1,0 +1,81 @@
+import type { Deal } from '../models';
+
+import { daysFromNow, STANDARD_FINE_PRINT, terms } from './dealTerms';
+import { images } from './images';
+
+export const foodDeals: readonly Deal[] = [
+  {
+    id: 'd-brickember-bogo',
+    businessId: 'b-brickember',
+    title: 'Buy one large pizza, get one free',
+    description: 'Any two large pies, any toppings. The lower-priced pizza is on us.',
+    type: { kind: 'bogo' },
+    image: images.pizzaRustic,
+    isFeatured: true,
+    terms: terms({
+      expiresAt: daysFromNow(21),
+      blackoutDays: [5, 6],
+      finePrint: [...STANDARD_FINE_PRINT, 'Dine-in or pickup only.'],
+    }),
+  },
+  {
+    id: 'd-tallstack-fries',
+    businessId: 'b-tallstack',
+    title: 'Free fries with any burger',
+    description: 'Upgrade any burger order with a regular side of hand-cut fries.',
+    type: { kind: 'free' },
+    image: images.burger,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(30), limitPeriod: 'week' }),
+  },
+  {
+    id: 'd-calle-verde-tuesday',
+    businessId: 'b-calle-verde',
+    title: '20% off your order',
+    description: 'Twenty percent off the whole ticket, drinks included.',
+    type: { kind: 'percentOff', percent: 20 },
+    image: images.tacos,
+    isFeatured: true,
+    terms: terms({ expiresAt: daysFromNow(14), blackoutDays: [0] }),
+  },
+  {
+    id: 'd-calle-verde-family',
+    businessId: 'b-calle-verde',
+    title: '$5 off a family taco platter',
+    description: 'Twelve tacos, rice, beans and salsa bar for the table.',
+    type: { kind: 'amountOff', amount: 5 },
+    image: images.sharedPlates,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(45) }),
+  },
+  {
+    id: 'd-pepperwick-knots',
+    businessId: 'b-pepperwick',
+    title: 'Free garlic knots with two slices',
+    description: 'Three warm knots and a side of marinara with any two slices.',
+    type: { kind: 'free' },
+    image: images.pizza,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(19), limitPeriod: 'week' }),
+  },
+  {
+    id: 'd-hollow-oak-sandwich',
+    businessId: 'b-hollow-oak',
+    title: 'Buy one sandwich, get one free',
+    description: 'Any two pressed sandwiches. The lower-priced one is free.',
+    type: { kind: 'bogo' },
+    image: images.sandwich,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(24) }),
+  },
+  {
+    id: 'd-cluckwell-bucket',
+    businessId: 'b-cluckwell',
+    title: '$6 off a family bucket',
+    description: 'Ten pieces, two large sides and a stack of biscuits.',
+    type: { kind: 'amountOff', amount: 6 },
+    image: images.friedChicken,
+    isFeatured: false,
+    terms: terms({ expiresAt: daysFromNow(17) }),
+  },
+];
