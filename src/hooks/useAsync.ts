@@ -17,14 +17,15 @@ const LOADING = { status: 'loading', data: undefined, error: undefined } as cons
 
 /**
  * Runs `load` and tracks its state. `load` must be memoized (`useCallback`):
- * a new function identity triggers a new request. Results from superseded
+ * a new function identity triggers a new request. Pass `null` to stay loading until ready. Results from superseded
  * requests are discarded, so fast category switches never show stale data.
  */
-export function useAsync<T>(load: () => Promise<T>): AsyncResult<T> {
+export function useAsync<T>(load: (() => Promise<T>) | null): AsyncResult<T> {
   const [attempt, setAttempt] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
 
   useEffect(() => {
+    if (!load) return;
     let active = true;
     load().then(
       (data) => active && setSettled({ load, attempt, outcome: { ok: true, data } }),

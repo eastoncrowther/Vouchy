@@ -10,7 +10,7 @@ import type { RemoteImage } from '@/data/models';
 import { useTheme } from '@/theme';
 
 export interface DealHeroProps {
-  image: RemoteImage;
+  image: RemoteImage | null;
   scrollY: SharedValue<number>;
 }
 

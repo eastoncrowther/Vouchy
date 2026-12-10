@@ -3,14 +3,17 @@ import { StatusBar } from 'expo-status-bar';
 
 import { useTabStackScreenOptions } from '@/navigation/useStackScreenOptions';
 import { SavedDealsProvider } from '@/state/SavedDealsProvider';
+import { SearchOriginProvider } from '@/state/SearchOriginProvider';
 import { ThemeProvider, useTheme } from '@/theme';
 
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <SavedDealsProvider>
-        <RootStack />
-      </SavedDealsProvider>
+      <SearchOriginProvider>
+        <SavedDealsProvider>
+          <RootStack />
+        </SavedDealsProvider>
+      </SearchOriginProvider>
     </ThemeProvider>
   );
 }

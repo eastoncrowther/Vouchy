@@ -3,7 +3,7 @@ import type { BadgeTone } from '@/components/ui';
 import type { CategoryId, DealType, DealWithBusiness } from '@/data/models';
 import { formatDealBadge, formatDistance } from '@/utils/formatters';
 
-export const categoryIcons: Record<CategoryId, IconName> = {
+const categoryIcons: Record<CategoryId, IconName | undefined> = {
   food: 'food',
   'drinks-sweets': 'coffee',
   'things-to-do': 'entertainment',
@@ -11,6 +11,11 @@ export const categoryIcons: Record<CategoryId, IconName> = {
   services: 'services',
   shopping: 'retail',
 };
+
+/** Categories added in the database after this version shipped get a generic icon. */
+export function categoryIcon(id: CategoryId): IconName {
+  return categoryIcons[id] ?? 'store';
+}
 
 export function dealBadgeTone(type: DealType): BadgeTone {
   return type.kind === 'free' ? 'accent' : 'primary';
@@ -23,6 +28,6 @@ export function dealAccessibilityLabel(deal: DealWithBusiness): string {
     deal.title,
     `at ${deal.business.name}`,
     deal.category.name,
-    `${formatDistance(deal.business.distanceMiles)} away`,
+    `${formatDistance(deal.location.distanceMiles)} away`,
   ].join(', ');
 }

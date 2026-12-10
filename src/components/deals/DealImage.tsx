@@ -5,7 +5,8 @@ import type { RemoteImage } from '@/data/models';
 import { useTheme } from '@/theme';
 
 export interface DealImageProps {
-  image: RemoteImage;
+  /** A plain background shows when there is no photo. */
+  image: RemoteImage | null;
   style: StyleProp<ImageStyle>;
   /** Pass the item id inside recycled lists so old images don't flash. */
   recyclingKey?: string;
@@ -17,8 +18,8 @@ export function DealImage({ image, style, recyclingKey, priority = 'normal' }: D
   const { colors, motion } = useTheme();
   return (
     <Image
-      source={image.uri}
-      placeholder={{ blurhash: image.blurhash }}
+      source={image?.uri}
+      placeholder={image?.blurhash ? { blurhash: image.blurhash } : undefined}
       contentFit="cover"
       transition={motion.duration.normal}
       cachePolicy="memory-disk"

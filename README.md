@@ -2,7 +2,7 @@
 
 Vouchy is a mobile app that shows members local business deals: discounts, buy-one-get-one offers and freebies.
 
-This repository holds **Phase 1**. It sets up the design system, platform-adaptive navigation, and the Home and Deal Detail screens on top of a mock data layer. Phase 1 has no backend, authentication or payments.
+This repository holds **Phase 1**. It sets up the design system, platform-adaptive navigation, and the Home and Deal Detail screens on top of a Supabase database (or built-in sample data). There is no sign-in, redemption or payment screen yet.
 
 |           |                                                                                                  |
 | --------- | ------------------------------------------------------------------------------------------------ |
@@ -32,6 +32,13 @@ This repository holds **Phase 1**. It sets up the design system, platform-adapti
 npm install
 ```
 
+### Choose where deals come from
+
+Copy `.env.example` to `.env.local`, then restart the dev server.
+
+- **Live data:** fill in the Supabase project URL and publishable key.
+- **Sample data, works offline:** set `EXPO_PUBLIC_DATA_SOURCE=mock`.
+
 ### Run on the iOS Simulator
 
 ```sh
@@ -54,14 +61,15 @@ npm run android      # or: npx expo run:android for a development build
 
 ### Useful scripts
 
-| Script                      | What it does                                               |
-| --------------------------- | ---------------------------------------------------------- |
-| `npm start`                 | Start the Metro dev server                                 |
-| `npm run typecheck`         | `tsc --noEmit`                                             |
-| `npm run lint` / `lint:fix` | ESLint (Prettier is enforced through ESLint)               |
-| `npm run format`            | Prettier write                                             |
-| `npm run check:contrast`    | Checks every theme text/background pairing against WCAG AA |
-| `npm run validate`          | Typecheck + lint + contrast. Run it before committing.     |
+| Script                      | What it does                                                       |
+| --------------------------- | ------------------------------------------------------------------ |
+| `npm start`                 | Start the Metro dev server                                         |
+| `npm run typecheck`         | `tsc --noEmit`                                                     |
+| `npm run lint` / `lint:fix` | ESLint (Prettier is enforced through ESLint)                       |
+| `npm run format`            | Prettier write                                                     |
+| `npm run check:contrast`    | Checks every theme text/background pairing against WCAG AA         |
+| `npm run check:database`    | Tests access rules and redemption limits. Development project only |
+| `npm run validate`          | Typecheck + lint + contrast. Run it before committing.             |
 
 > `/ios` and `/android` are generated (Continuous Native Generation) and git-ignored. Configure native behavior in `app.json`, never by editing those folders.
 
@@ -96,11 +104,16 @@ src/
 │   └── repositories/           DealsRepository interface + mock implementation
 ├── hooks/                      useAsync and data hooks (useDeals, useDeal, useOfferFilters, …)
 ├── navigation/                 Shared, platform-aware stack header options
-├── state/                      App state providers (SavedDealsProvider)
+├── state/                      App state providers (SavedDealsProvider, SearchOriginProvider)
 ├── theme/                      Design tokens + ThemeProvider/useTheme
-└── utils/                      Formatters, opening hours, haptics (iOS/no-op), contrast math, delay
+├── lib/                        Supabase client
+└── utils/                      Formatters, opening hours, areas, haptics (iOS/no-op), contrast math, delay
 scripts/
-└── check-contrast.ts           WCAG AA verification for the palette
+├── check-contrast.ts           WCAG AA verification for the palette
+└── check-database.ts           Access rule and redemption checks against the development project
+supabase/
+├── migrations/                 The database design, applied in order
+└── seed.sql                    Sample businesses for development only
 ```
 
 **Dependency direction:** `app → components → (theme, data, hooks, utils)`. Screens never import from `data/mock`. All data goes through `dealsRepository` via hooks.
@@ -171,11 +184,13 @@ Both platforms run edge-to-edge with safe-area-aware layouts, light and dark mod
 
 ## Data layer
 
-- **Models** ([`src/data/models`](src/data/models)): `Business`, `Deal` (discriminated `DealType`: BOGO, percent off, amount off, free) and `Category`. Screens render `DealWithBusiness`, a deal joined with its business and category.
-- **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` provides `getCategories`, `getFoodTypes`, `getFeaturedDeals`, `getDeals`, `getDealById` and `getDealsByIds`. The mock implementation adds 350–750 ms of simulated latency, so loading skeletons get exercised. To connect a backend, implement the interface and change one export in `repositories/index.ts`.
+- **Models** ([`src/data/models`](src/data/models)): `Business`, `BusinessLocation`, `Deal` (discriminated `DealType`: BOGO, percent off, amount off, free) and `Category`. Screens render `DealWithBusiness`, a deal joined with its business, category and closest location.
+- **Repository** ([`src/data/repositories`](src/data/repositories)): `DealsRepository` is the only way screens get deals. The Supabase version calls the database; the mock version returns sample data with simulated latency.
+- **Location** ([`SearchOriginProvider`](src/state/SearchOriginProvider.tsx)): distances are measured from the person when they share their location and are within 50 miles of an area, otherwise from the center of Summerlin. The position is sent with searches and never stored.
+- **Database** ([`supabase/migrations`](supabase/migrations)): Postgres on Supabase. `search_deals` finds live deals, nearest first. `redeem_deal` checks the membership, deal, location, excluded days and limit in one step. Every table has row level security, so the publishable key in the app can only reach what is public. Redeeming and sign-in have no screens yet.
 - **Hooks** ([`src/hooks`](src/hooks)): `useAsync` tracks loading, success and error states with `reload()`, and it drops results from requests that have been superseded. Thin hooks such as `useDeals` wrap the repository.
-- **Filters:** `getDeals` takes a category, food type, offer (free or buy one get one) and "open now". Filters combine, and results are always nearest first. Only Food has sub-types: its chip opens the Food screen, and the other categories filter Home in place. "Open now" compares business hours with the phone's clock and doesn't consider a deal's blackout days.
-- **Mock content:** 21 **fictional** businesses in the made-up town of Willow Bend, with 25 deals. Photos are from Unsplash and load through `expo-image` with precomputed blurhash placeholders.
+- **Filters:** `getDeals` takes a category, food type, offer (free or buy one get one) and "open now". Filters combine, and results are always nearest first. Only Food has sub-types: its chip opens the Food screen, and the other categories filter Home in place. "Open now" compares business hours with the area's local time (the phone's clock for sample data) and doesn't consider a deal's blackout days.
+- **Mock content:** 21 **fictional** businesses with 25 deals, used when `EXPO_PUBLIC_DATA_SOURCE=mock`. Photos are from Unsplash and load through `expo-image` with precomputed blurhash placeholders.
 
 ---
 
@@ -191,7 +206,7 @@ Both platforms run edge-to-edge with safe-area-aware layouts, light and dark mod
 
 ## Known Phase 1 limitations
 
-- Search is UI only, and distance is a placeholder value. There is no location service yet.
+- Search is UI only.
 - Saved deals live in memory and reset when the app restarts.
 - Redemption, accounts and Explore are placeholders.
 - `NativeTabs` imports from `expo-router/unstable-native-tabs`, its SDK 57 location. The API becomes stable at `expo-router/native-tabs` in SDK 58.

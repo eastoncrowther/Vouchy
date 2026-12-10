@@ -1,13 +1,10 @@
 /**
- * Fictional businesses. Names, addresses and the town of Willow Bend are
+ * Fictional businesses. Names, addresses and the street addresses are
  * invented for demo purposes and do not refer to real companies.
  */
-import type { Business } from '../models';
+import { address, h, type MockBusiness, week } from './businessFields';
 
-import { address, h, week } from './businessFields';
-import { images } from './images';
-
-export const businesses: readonly Business[] = [
+export const businesses: readonly MockBusiness[] = [
   // Food
   {
     id: 'b-brickember',
@@ -18,7 +15,6 @@ export const businesses: readonly Business[] = [
     address: address('214 Juniper Ave'),
     hours: week(h('11:00', '22:00'), { sun: h('12:00', '21:00') }),
     distanceMiles: 0.4,
-    image: images.pizza,
   },
   {
     id: 'b-tallstack',
@@ -29,7 +25,6 @@ export const businesses: readonly Business[] = [
     address: address('88 Cannery Row'),
     hours: week(h('11:00', '23:00')),
     distanceMiles: 1.2,
-    image: images.burger,
   },
   {
     id: 'b-calle-verde',
@@ -40,7 +35,6 @@ export const businesses: readonly Business[] = [
     address: address('1530 Alder St'),
     hours: week(h('10:00', '21:00'), { sun: null }),
     distanceMiles: 0.8,
-    image: images.tacos,
   },
   {
     id: 'b-pepperwick',
@@ -51,7 +45,6 @@ export const businesses: readonly Business[] = [
     address: address('17 Depot St'),
     hours: week(h('11:00', '23:00'), { sat: h('11:00', '02:00') }),
     distanceMiles: 1.5,
-    image: images.pizza,
   },
   {
     id: 'b-hollow-oak',
@@ -62,7 +55,6 @@ export const businesses: readonly Business[] = [
     address: address('226 Juniper Ave'),
     hours: week(h('08:00', '17:00'), { sun: null }),
     distanceMiles: 0.5,
-    image: images.sandwich,
   },
   {
     id: 'b-cluckwell',
@@ -73,7 +65,6 @@ export const businesses: readonly Business[] = [
     address: address('1875 Orchard Pkwy'),
     hours: week(h('10:30', '24:00')),
     distanceMiles: 2.6,
-    image: images.friedChicken,
   },
   // Drinks & Sweets
   {
@@ -84,7 +75,6 @@ export const businesses: readonly Business[] = [
     address: address('9 Millpond Ln'),
     hours: week(h('06:30', '16:00'), { sat: h('07:00', '15:00'), sun: h('08:00', '14:00') }),
     distanceMiles: 0.2,
-    image: images.latteArt,
   },
   {
     id: 'b-crumb-kettle',
@@ -94,7 +84,6 @@ export const businesses: readonly Business[] = [
     address: address('402 Hazel Ct'),
     hours: week(h('07:00', '18:00'), { sun: null }),
     distanceMiles: 1.6,
-    image: images.cookies,
   },
   {
     id: 'b-twin-cone',
@@ -104,7 +93,6 @@ export const businesses: readonly Business[] = [
     address: address('77 Lakeshore Blvd'),
     hours: week(h('12:00', '21:00'), { sat: h('11:00', '22:00'), sun: h('11:00', '22:00') }),
     distanceMiles: 2.3,
-    image: images.iceCream,
   },
   // Things to Do
   {
@@ -115,7 +103,6 @@ export const businesses: readonly Business[] = [
     address: address('600 Main St'),
     hours: week(h('14:00', '23:00'), { sat: h('11:00', '23:30'), sun: h('11:00', '22:00') }),
     distanceMiles: 0.9,
-    image: images.cinema,
   },
   {
     id: 'b-pixel-harbor',
@@ -125,7 +112,6 @@ export const businesses: readonly Business[] = [
     address: address('33 Foundry Way'),
     hours: week(h('15:00', '23:00'), { sat: h('12:00', '24:00'), sun: h('12:00', '22:00') }),
     distanceMiles: 3.1,
-    image: images.arcade,
   },
   {
     id: 'b-copperline',
@@ -135,7 +121,6 @@ export const businesses: readonly Business[] = [
     address: address('1201 River Rd'),
     hours: week(h('18:00', '24:00'), { sun: null }),
     distanceMiles: 2.7,
-    image: images.concert,
   },
   // Beauty, Health & Fitness
   {
@@ -146,7 +131,6 @@ export const businesses: readonly Business[] = [
     address: address('58 Birch St'),
     hours: week(h('09:00', '19:00'), { sun: null }),
     distanceMiles: 0.6,
-    image: images.barber,
   },
   {
     id: 'b-stillbrook',
@@ -156,7 +140,6 @@ export const businesses: readonly Business[] = [
     address: address('310 Cedar Hollow Dr'),
     hours: week(h('10:00', '20:00'), { sun: h('10:00', '17:00') }),
     distanceMiles: 1.9,
-    image: images.spa,
   },
   {
     id: 'b-ironleaf',
@@ -166,7 +149,6 @@ export const businesses: readonly Business[] = [
     address: address('740 Foundry Way'),
     hours: week(h('05:00', '22:00'), { sat: h('07:00', '20:00'), sun: h('07:00', '20:00') }),
     distanceMiles: 1.3,
-    image: images.gym,
   },
   // Services
   {
@@ -177,7 +159,6 @@ export const businesses: readonly Business[] = [
     address: address('2450 Orchard Pkwy'),
     hours: week(h('08:00', '19:00'), { sun: h('09:00', '17:00') }),
     distanceMiles: 3.4,
-    image: images.carWash,
   },
   {
     id: 'b-mudpaw',
@@ -187,7 +168,6 @@ export const businesses: readonly Business[] = [
     address: address('63 Hazel Ct'),
     hours: week(h('09:00', '18:00'), { sun: null }),
     distanceMiles: 1.0,
-    image: images.petGrooming,
   },
   {
     id: 'b-brightsweep',
@@ -197,7 +177,6 @@ export const businesses: readonly Business[] = [
     address: address('415 Station St'),
     hours: week(h('08:00', '18:00'), { sun: null }),
     distanceMiles: 2.2,
-    image: images.cleaning,
   },
   // Shopping
   {
@@ -208,7 +187,6 @@ export const businesses: readonly Business[] = [
     address: address('145 Market Sq'),
     hours: week(h('10:00', '19:00'), { sun: h('11:00', '17:00') }),
     distanceMiles: 0.7,
-    image: images.apparel,
   },
   {
     id: 'b-mossgrove',
@@ -218,7 +196,6 @@ export const businesses: readonly Business[] = [
     address: address('980 Fernwood Rd'),
     hours: week(h('08:00', '18:00')),
     distanceMiles: 2.1,
-    image: images.garden,
   },
   {
     id: 'b-greenhollow',
@@ -228,6 +205,5 @@ export const businesses: readonly Business[] = [
     address: address('51 Station St'),
     hours: week(h('07:00', '22:00')),
     distanceMiles: 1.1,
-    image: images.produce,
   },
 ];

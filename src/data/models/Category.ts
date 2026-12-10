@@ -1,21 +1,19 @@
-export type CategoryId =
-  'food' | 'drinks-sweets' | 'things-to-do' | 'beauty-health-fitness' | 'services' | 'shopping';
+/** Ids come from the database, so new categories can appear without an app update. */
+export type CategoryId = string;
 
 export interface Category {
   id: CategoryId;
   name: string;
 }
 
-/** Category filter value, including the "All" pseudo-category. */
-export type CategoryFilter = CategoryId | 'all';
+/** A category id, or `'all'` for no restriction. */
+export type CategoryFilter = CategoryId;
 
-/** Food is the only category with its own sub-types. */
-export type FoodTypeId = 'burgers-sandwiches' | 'pizza' | 'restaurants' | 'fast-food';
-
+/** Food is the only category whose types the app shows today. */
 export interface FoodType {
-  id: FoodTypeId;
+  id: string;
   name: string;
 }
 
-/** Food type filter value, including the "All" pseudo-type. */
-export type FoodTypeFilter = FoodTypeId | 'all';
+/** A food type id, or `'all'` for no restriction. */
+export type FoodTypeFilter = string;

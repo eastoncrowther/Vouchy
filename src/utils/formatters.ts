@@ -1,4 +1,4 @@
-import type { Business, DealTerms, DealType, OpeningHours, Weekday } from '@/data/models';
+import type { BusinessLocation, DayHours, DealTerms, DealType, Weekday } from '@/data/models';
 
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const WEEKDAY_LONG = [
@@ -21,7 +21,7 @@ export function formatDealBadge(type: DealType): string {
     case 'percentOff':
       return `${type.percent}% off`;
     case 'amountOff':
-      return `$${type.amount} off`;
+      return `$${Number.isInteger(type.amount) ? type.amount : type.amount.toFixed(2)} off`;
   }
 }
 
@@ -29,7 +29,8 @@ export function formatDistance(miles: number): string {
   return `${miles.toFixed(1)} mi`;
 }
 
-export function formatExpiry(expiresAt: string, now: Date = new Date()): string {
+export function formatExpiry(expiresAt: string | null, now: Date = new Date()): string {
+  if (!expiresAt) return 'No end date';
   const expiry = new Date(expiresAt);
   const days = Math.ceil((expiry.getTime() - now.getTime()) / MS_PER_DAY);
   if (days <= 0) return 'Expired';
@@ -64,8 +65,15 @@ function formatTime(time: string): string {
   return minute === '00' ? `${displayHour} ${suffix}` : `${displayHour}:${minute} ${suffix}`;
 }
 
-export function formatHours(hours: OpeningHours | null): string {
-  return hours ? `${formatTime(hours.open)} – ${formatTime(hours.close)}` : 'Closed';
+export function formatHours(hours: DayHours): string {
+  if (hours.length === 0) return 'Closed';
+  return hours
+    .map(({ open, close }) =>
+      open === '00:00' && close === '24:00'
+        ? 'Open 24 hours'
+        : `${formatTime(open)} – ${formatTime(close)}`,
+    )
+    .join(', ');
 }
 
 export function weekdayName(day: Weekday): string {
@@ -76,7 +84,7 @@ export function todayWeekday(now: Date = new Date()): Weekday {
   return now.getDay() as Weekday;
 }
 
-export function formatAddress({ address }: Business): string {
+export function formatAddress({ address }: BusinessLocation): string {
   return `${address.street}, ${address.city}, ${address.region} ${address.postalCode}`;
 }
 

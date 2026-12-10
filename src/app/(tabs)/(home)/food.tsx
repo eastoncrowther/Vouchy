@@ -8,6 +8,7 @@ import { OfferChipList } from '@/components/deals/OfferChipList';
 import type { DealWithBusiness, FoodTypeFilter } from '@/data/models';
 import { useDeals, useFoodTypes } from '@/hooks/useDeals';
 import { useOfferFilters } from '@/hooks/useOfferFilters';
+import { useSearchOrigin } from '@/state/SearchOriginProvider';
 import { useTheme } from '@/theme';
 
 export default function FoodScreen() {
@@ -21,6 +22,7 @@ export default function FoodScreen() {
     openNow: params.openNow === 'true',
   });
 
+  const origin = useSearchOrigin();
   const foodTypes = useFoodTypes();
   const deals = useDeals({
     category: 'food',
@@ -34,6 +36,11 @@ export default function FoodScreen() {
     offerFilters.clear();
   };
 
+  const refreshHeader = () => {
+    origin.refresh();
+    foodTypes.reload();
+  };
+
   const openDeal = (deal: DealWithBusiness) =>
     router.push({ pathname: '/deal/[id]', params: { id: deal.id } });
 
@@ -41,7 +48,7 @@ export default function FoodScreen() {
     <DealFeed
       deals={deals}
       onPressDeal={openDeal}
-      onRefresh={foodTypes.reload}
+      onRefresh={refreshHeader}
       showAllLabel="Show all food deals"
       onShowAll={showAll}
       header={

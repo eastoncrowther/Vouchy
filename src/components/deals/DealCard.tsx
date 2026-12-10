@@ -7,7 +7,7 @@ import { useTheme } from '@/theme';
 import { formatDealBadge, formatDistance } from '@/utils/formatters';
 
 import { DealImage } from './DealImage';
-import { categoryIcons, dealAccessibilityLabel, dealBadgeTone } from './dealPresentation';
+import { categoryIcon, dealAccessibilityLabel, dealBadgeTone } from './dealPresentation';
 
 export interface DealCardProps {
   deal: DealWithBusiness;
@@ -99,9 +99,9 @@ function DealMeta({ deal }: { deal: DealWithBusiness }) {
         {deal.business.name}
       </Text>
       <View style={[styles.row, styles.center, { gap: spacing.xs }]}>
-        <Icon name={categoryIcons[deal.category.id]} size={sizes.icon.sm} color="textSecondary" />
+        <Icon name={categoryIcon(deal.category.id)} size={sizes.icon.sm} color="textSecondary" />
         <Text variant="caption" color="textSecondary" numberOfLines={1} style={styles.flexShrink}>
-          {deal.category.name} · {formatDistance(deal.business.distanceMiles)}
+          {deal.category.name} · {formatDistance(deal.location.distanceMiles)}
         </Text>
       </View>
     </View>

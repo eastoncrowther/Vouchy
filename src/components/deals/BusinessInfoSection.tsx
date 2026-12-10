@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/primitives';
 import { Card, InfoRow } from '@/components/ui';
-import type { Business, Weekday } from '@/data/models';
+import type { BusinessLocation, Weekday } from '@/data/models';
 import { useTheme } from '@/theme';
 import { formatAddress, formatHours, todayWeekday, weekdayName } from '@/utils/formatters';
 
@@ -10,10 +10,10 @@ import { formatAddress, formatHours, todayWeekday, weekdayName } from '@/utils/f
 const DISPLAY_ORDER: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0];
 
 export interface BusinessInfoSectionProps {
-  business: Business;
+  location: BusinessLocation;
 }
 
-export function BusinessInfoSection({ business }: BusinessInfoSectionProps) {
+export function BusinessInfoSection({ location }: BusinessInfoSectionProps) {
   const { spacing, sizes, colors } = useTheme();
   const today = todayWeekday();
 
@@ -24,8 +24,9 @@ export function BusinessInfoSection({ business }: BusinessInfoSectionProps) {
         elevation="sm"
         contentStyle={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}
       >
-        <InfoRow icon="location" label="Address" value={formatAddress(business)} />
-        <InfoRow icon="clock" label="Today" value={formatHours(business.hours[today])} />
+        {location.name ? <InfoRow icon="store" label="Location" value={location.name} /> : null}
+        <InfoRow icon="location" label="Address" value={formatAddress(location)} />
+        <InfoRow icon="clock" label="Today" value={formatHours(location.hours[today])} />
         <View
           style={{
             gap: spacing.xs,
@@ -41,14 +42,14 @@ export function BusinessInfoSection({ business }: BusinessInfoSectionProps) {
               <View
                 key={day}
                 accessible
-                accessibilityLabel={`${weekdayName(day)}: ${formatHours(business.hours[day])}`}
+                accessibilityLabel={`${weekdayName(day)}: ${formatHours(location.hours[day])}`}
                 style={styles.hoursRow}
               >
                 <Text variant="callout" color={isToday ? 'text' : 'textSecondary'} style={weight}>
                   {weekdayName(day)}
                 </Text>
                 <Text variant="callout" color={isToday ? 'text' : 'textSecondary'} style={weight}>
-                  {formatHours(business.hours[day])}
+                  {formatHours(location.hours[day])}
                 </Text>
               </View>
             );

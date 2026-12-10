@@ -4,12 +4,14 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~57.0.34",
     "expo-constants": "~57.0.21",
     "expo-font": "~57.0.4",
     "expo-haptics": "~57.0.3",
     "expo-image": "~57.0.5",
     "expo-linking": "~57.0.14",
+    "expo-location": "~57.0.24",
     "expo-router": "~57.0.32",
     "expo-splash-screen": "~57.0.12",
     "expo-status-bar": "~57.0.1",
@@ -43,6 +45,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "check:contrast": "tsx scripts/check-contrast.ts",
+    "check:database": "tsx scripts/check-database.ts",
     "validate": "npm run typecheck && npm run lint && npm run check:contrast"
   },
   "private": true

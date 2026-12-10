@@ -1,4 +1,4 @@
-import type { Business, OpeningHours, Weekday } from '@/data/models';
+import type { DayHours, OpeningHours, Weekday, WeekHours } from '@/data/models';
 
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -15,17 +15,20 @@ function toRange({ open, close }: OpeningHours): { start: number; end: number } 
   return { start, end: end <= start ? end + MINUTES_PER_DAY : end };
 }
 
-/** Whether a business is open at `now`, in the phone's local time. */
-export function isOpenAt(hours: Business['hours'], now: Date = new Date()): boolean {
+/**
+ * Whether a business is open at `now`, in the phone's local time. Used by the sample data;
+ * live deals are checked by the database, in the business's own time zone.
+ */
+export function isOpenAt(hours: WeekHours, now: Date = new Date()): boolean {
   const today = now.getDay() as Weekday;
   const yesterday = ((today + 6) % 7) as Weekday;
   const minutes = now.getHours() * 60 + now.getMinutes();
 
-  const isWithin = (day: OpeningHours | null, minute: number) => {
-    if (!day) return false;
-    const { start, end } = toRange(day);
-    return minute >= start && minute < end;
-  };
+  const isWithin = (day: DayHours, minute: number) =>
+    day.some((period) => {
+      const { start, end } = toRange(period);
+      return minute >= start && minute < end;
+    });
 
   // Just after midnight, a place can still be open on yesterday's hours.
   return isWithin(hours[today], minutes) || isWithin(hours[yesterday], minutes + MINUTES_PER_DAY);

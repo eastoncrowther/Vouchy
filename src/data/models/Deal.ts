@@ -1,5 +1,12 @@
-import type { Business, RemoteImage, Weekday } from './Business';
+import type { Business } from './Business';
+import type { BusinessLocation, Weekday } from './BusinessLocation';
 import type { Category } from './Category';
+
+export interface RemoteImage {
+  uri: string;
+  /** Blurhash shown while the image loads. */
+  blurhash: string | null;
+}
 
 export type DealType =
   | { kind: 'bogo' }
@@ -13,8 +20,8 @@ export interface DealTerms {
   /** How often the per-member limit resets. */
   limitPeriod: 'day' | 'week' | 'month' | 'lifetime';
   blackoutDays: readonly Weekday[];
-  /** ISO 8601 timestamp. */
-  expiresAt: string;
+  /** ISO 8601 timestamp, or `null` when the deal has no end date. */
+  expiresAt: string | null;
   finePrint: readonly string[];
 }
 
@@ -24,13 +31,14 @@ export interface Deal {
   title: string;
   description: string;
   type: DealType;
-  image: RemoteImage;
+  image: RemoteImage | null;
   isFeatured: boolean;
   terms: DealTerms;
 }
 
-/** A deal joined with its business and category, which is what screens render. */
+/** A deal joined with its business, category and closest location, which is what screens render. */
 export interface DealWithBusiness extends Deal {
   business: Business;
   category: Category;
+  location: BusinessLocation;
 }

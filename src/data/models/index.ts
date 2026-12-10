@@ -1,11 +1,14 @@
-export type { Address, Business, OpeningHours, RemoteImage, Weekday } from './Business';
+export type { Business } from './Business';
 export type {
-  Category,
-  CategoryFilter,
-  CategoryId,
-  FoodType,
-  FoodTypeFilter,
-  FoodTypeId,
-} from './Category';
-export type { Deal, DealTerms, DealType, DealWithBusiness } from './Deal';
+  Address,
+  Area,
+  BusinessLocation,
+  Coordinates,
+  DayHours,
+  OpeningHours,
+  Weekday,
+  WeekHours,
+} from './BusinessLocation';
+export type { Category, CategoryFilter, CategoryId, FoodType, FoodTypeFilter } from './Category';
+export type { Deal, DealTerms, DealType, DealWithBusiness, RemoteImage } from './Deal';
 export type { DealFilters, OfferKind } from './DealFilters';

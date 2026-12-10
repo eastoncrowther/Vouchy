@@ -6,16 +6,15 @@ import { HomeHeader } from '@/components/home/HomeHeader';
 import type { CategoryFilter, DealWithBusiness } from '@/data/models';
 import { useCategories, useDeals, useFeaturedDeals } from '@/hooks/useDeals';
 import { useOfferFilters } from '@/hooks/useOfferFilters';
+import { useSearchOrigin } from '@/state/SearchOriginProvider';
 import { greeting } from '@/utils/formatters';
-
-/** Placeholder until location services arrive in a later phase. */
-const LOCATION_NAME = 'Willow Bend';
 
 export default function HomeScreen() {
   const [category, setCategory] = useState<CategoryFilter>('all');
   const offerFilters = useOfferFilters();
   const { offer, openNow } = offerFilters;
 
+  const origin = useSearchOrigin();
   const categories = useCategories();
   const featured = useFeaturedDeals();
   const nearby = useDeals({ category, foodType: 'all', offer, openNow });
@@ -23,6 +22,7 @@ export default function HomeScreen() {
   const isFiltering = category !== 'all' || offerFilters.isActive;
 
   const refreshHeader = () => {
+    origin.refresh();
     categories.reload();
     featured.reload();
   };
@@ -61,7 +61,7 @@ export default function HomeScreen() {
         onShowAll={showAll}
         header={
           <HomeHeader
-            locationName={LOCATION_NAME}
+            locationName={origin.areaName}
             // Without categories we still offer "All" rather than spinning forever.
             categories={categories.status === 'error' ? [] : categories.data}
             selectedCategory={category}

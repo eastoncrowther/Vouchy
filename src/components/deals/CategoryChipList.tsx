@@ -1,7 +1,7 @@
 import { CategoryChip } from '@/components/ui';
 import type { Category, CategoryFilter } from '@/data/models';
 
-import { categoryIcons } from './dealPresentation';
+import { categoryIcon } from './dealPresentation';
 import { FilterChipRow } from './FilterChipRow';
 
 export interface CategoryChipListProps {
@@ -24,7 +24,7 @@ export function CategoryChipList({ categories, selected, onSelect }: CategoryChi
         <CategoryChip
           key={category.id}
           label={category.name}
-          icon={categoryIcons[category.id]}
+          icon={categoryIcon(category.id)}
           selected={selected === category.id}
           opensScreen={category.id === 'food'}
           onPress={() => onSelect(category.id)}

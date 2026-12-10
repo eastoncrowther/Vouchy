@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { BusinessInfoSection } from '@/components/deals/BusinessInfoSection';
-import { categoryIcons, dealBadgeTone } from '@/components/deals/dealPresentation';
+import { categoryIcon, dealBadgeTone } from '@/components/deals/dealPresentation';
 import { DealTermsSection } from '@/components/deals/DealTermsSection';
 import { Icon, Text } from '@/components/primitives';
 import { Badge } from '@/components/ui';
@@ -62,12 +62,12 @@ export function DealDetailView({ deal, isSaved, onToggleSaved, onRedeem }: DealD
             <View style={[styles.row, { gap: spacing.sm }]}>
               <Badge label={formatDealBadge(deal.type)} tone={dealBadgeTone(deal.type)} />
               <Icon
-                name={categoryIcons[deal.category.id]}
+                name={categoryIcon(deal.category.id)}
                 size={sizes.icon.sm}
                 color="textSecondary"
               />
               <Text variant="caption" color="textSecondary">
-                {deal.category.name} · {formatDistance(deal.business.distanceMiles)}
+                {deal.category.name} · {formatDistance(deal.location.distanceMiles)}
               </Text>
             </View>
             <Text variant="headline" color="primaryText">
@@ -80,7 +80,7 @@ export function DealDetailView({ deal, isSaved, onToggleSaved, onRedeem }: DealD
           </View>
 
           <DealTermsSection terms={deal.terms} />
-          <BusinessInfoSection business={deal.business} />
+          <BusinessInfoSection location={deal.location} />
         </View>
       </Animated.ScrollView>
 
